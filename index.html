@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SSC 2027 Math Model Test</title>
+    <style>
+        :root {
+            --primary-color: #1a365d;
+            --secondary-color: #2b6cb0;
+            --background-color: #f7fafc;
+            --text-color: #2d3748;
+            --white: #ffffff;
+            --success-color: #38a169;
+            --error-color: #e53e3e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif, 'SolaimanLipi';
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--white);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+        }
+        .screen.active {
+            display: block;
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        .welcome-screen h1 {
+            color: var(--primary-color);
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        .welcome-screen p {
+            font-size: 18px;
+            color: #4a5568;
+            margin-bottom: 30px;
+        }
+        .start-btn {
+            background-color: var(--success-color);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .start-btn:hover {
+            background-color: #2f855a;
+        }
+
+        /* Quiz Header & Timer */
+        .quiz-header {
+            text-align: center;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        .timer-bar {
+            position: sticky;
+            top: 0;
+            background: #ebf8ff;
+            border: 1px solid var(--secondary-color);
+            padding: 12px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* Questions */
+        .question-block {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .question-title {
+            font-weight: bold;
+            font-size: 17px;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 12px;
+        }
+        .option-label {
+            display: flex;
+            align-items: center;
+            background: #f8fafc;
+            padding: 12px 15px;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 15px;
+        }
+        .option-label:hover {
+            background: #edf2f7;
+            border-color: var(--secondary-color);
+        }
+        .option-label input {
+            margin-right: 12px;
+            transform: scale(1.2);
+        }
+
+        /* Buttons & Results */
+        .submit-btn {
+            display: block;
+            width: 100%;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 30px;
+        }
+        .submit-btn:hover {
+            background: var(--secondary-color);
+        }
+        .result-box {
+            background: #e6fffa;
+            border: 2px solid #319795;
+            padding: 25px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .result-box h2 {
+            color: #234e52;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        
+        .correct-bg { background-color: #c6f6d5 !important; border-color: var(--success-color) !important; color: #22543d; font-weight: bold; }
+        .wrong-bg { background-color: #fed7d7 !important; border-color: var(--error-color) !important; color: #742a2a; }
+
+        @media (max-width: 600px) {
+            .options-grid { grid-template-columns: 1fr; }
+            body { padding: 10px; }
+            .container { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div id="welcomeScreen" class="screen active welcome-screen">
+        <h1>এসএসসি ২০২৭ — সাধারণ গণিত মডেল টেস্ট</h1>
+        <p><b>পূর্ণমান:</b> ৩০ | <b>সময়:</b> ৩০ মিনিট</p>
+        <p style="color: #718096; font-size: 15px; margin-bottom: 40px;">বোর্ড পরীক্ষার আদলে তৈরি বাছাইকৃত ৩০টি গুরুত্বপূর্ণ বহুনির্বাচনি প্রশ্ন। পরীক্ষা শুরু করতে নিচের বাটনে ক্লিক করো।</p>
+        <button class="start-btn" onclick="startExam()">Start Exam</button>
+    </div>
+
+    <div id="quizScreen" class="screen">
+        <div class="quiz-header">
+            <h2>এসএসসি সাধারণ গণিত মডেল টেস্ট</h2>
+        </div>
+        <div class="timer-bar" id="timerDisplay">বাকি সময়: ৩০:০০ মিনিট</div>
+        
+        <div id="questionsContainer"></div>
+        
+        <button class="submit-btn" id="submitBtn" onclick="submitExam()">পরীক্ষা সাবমিট করুন</button>
+    </div>
+
+    <div id="resultScreen" class="screen">
+        <div class="result-box">
+            <h2>পরীক্ষা সম্পন্ন হয়েছে!</h2>
+            <div id="scoreText" style="font-size: 22px; font-weight: bold; color: #2c7a7b;"></div>
+            <p style="margin-top: 10px; color: #4a5568;">নিচে তোমার সঠিক এবং ভুল উত্তরগুলো মিলিয়ে নাও।</p>
+        </div>
+        <div id="reviewContainer"></div>
+    </div>
+
+</div>
+
+<script>
+    // 30 Board Standard Questions for SSC General Math
+    const questionsData = [
+        { q: "নিচের কোনটি অমূলদ সংখ্যা?", options: ["√9", "√16", "√2", "√25"], ans: "√2" },
+        { q: "A={1,2,3} এবং B={3,4} হলে, A∩B = কত?", options: ["{1,2}", "{3}", "{1,2,3,4}", "∅"], ans: "{3}" },
+        { q: "x + 1/x = 2 হলে, x² + 1/x² এর মান কত?", options: ["2", "4", "0", "8"], ans: "2" },
+        { q: "a³ - b³ এর উৎপাদকের সূত্র কোনটি?", options: ["(a-b)(a²-ab+b²)", "(a+b)(a²-ab+b²)", "(a-b)(a²+ab+b²)", "(a+b)(a²+ab+b²)"], ans: "(a-b)(a²+ab+b²)" },
+        { q: "log₂ 8 এর মান কত?", options: ["2", "3", "4", "8"], ans: "3" },
+        { q: "2^(x+1) = 32 হলে x এর মান কত?", options: ["3", "4", "5", "6"], ans: "4" },
+        { q: "x² - 5x + 6 = 0 সমীকরণের মূলদ্বয় কী কী?", options: ["2, 3", "-2, -3", "-2, 3", "2, -3"], ans: "2, 3" },
+        { q: "অর্ধবৃত্তস্থ কোণের মান কত?", options: ["45°", "60°", "90°", "180°"], ans: "90°" },
+        { q: "বৃত্তের বৃহত্তম জ্যা কোনটি?", options: ["ব্যাসার্ধ", "ব্যাস", "চাপ", "স্পর্শক"], ans: "ব্যাস" },
+        { q: "বৃত্তের কেন্দ্র থেকে সমদূরবর্তী সকল জ্যা পরস্পর—", options: ["সমান্তরাল", "লম্ব", "সমান", "অসমান"], ans: "সমান" },
+        { q: "sin 30° এর মান কত?", options: ["1/2", "√3/2", "1/√2", "1"], ans: "1/2" },
+        { q: "sec²θ - tan²θ = ?", options: ["0", "1", "-1", "2"], ans: "1" },
+        { q: "tan θ = 1 হলে θ এর মান কত?", options: ["30°", "45°", "60°", "90°"], ans: "45°" },
+        { q: "একটি মিনারের দৈর্ঘ্য 10 মিটার এবং উন্নতি কোণ 45° হলে, ছায়ার দৈর্ঘ্য কত?", options: ["5 মিটার", "10 মিটার", "10√3 মিটার", "20 মিটার"], ans: "10 মিটার" },
+        { q: "একটি সমবাহু ত্রিভুজের বাহুর দৈর্ঘ্য a হলে, এর ক্ষেত্রফল কত?", options: ["(√3/2)a²", "(1/2)a²", "(√3/4)a²", "a²"], ans: "(√3/4)a²" },
+        { q: "রম্বসের ক্ষেত্রফল নির্ণয়ের সূত্র কোনটি?", options: ["d1×d2", "1/2×d1×d2", "ভূমি×উচ্চতা", "(বাহু)²"], ans: "1/2×d1×d2" },
+        { q: "বেলনের বক্রতলের ক্ষেত্রফল কত?", options: ["πr²h", "2πrh", "2πr(r+h)", "(1/3)πr²h"], ans: "2πrh" },
+        { q: "1, 3, 5, 7, 9 উপাত্তগুলোর মধ্যক কোনটি?", options: ["3", "5", "7", "9"], ans: "5" },
+        { q: "সমান্তর ধারার n-তম পদের সূত্র কোনটি?", options: ["a+(n-1)d", "ar^(n-1)", "a+nd", "ar^n"], ans: "a+(n-1)d" },
+        { q: "1 + 3 + 5 + ... ধারার প্রথম n পদের সমষ্টি কত?", options: ["n", "n²", "n(n+1)/2", "2n-1"], ans: "n²" },
+        { q: "a:b = 2:3 এবং b:c = 3:4 হলে, a:b:c = ?", options: ["2:3:4", "4:3:2", "2:4:3", "3:2:4"], ans: "2:3:4" },
+        { q: "x+y=5 এবং x-y=1 হলে, (x,y) = ?", options: ["(2,3)", "(3,2)", "(4,1)", "(1,4)"], ans: "(3,2)" },
+        { q: "সমবাহু ত্রিভুজের প্রতিসাম্য রেখা কয়টি?", options: ["১টি", "২টি", "৩টি", "অসংখ্য"], ans: "৩টি" },
+        { q: "বৃত্তের ক্ষেত্রফল নির্ণয়ের সূত্র কোনটি?", options: ["2πr", "πr²", "4πr²", "(4/3)πr³"], ans: "πr²" },
+        { q: "log_a (a) = ?", options: ["0", "1", "a", "অসংজ্ঞায়িত"], ans: "1" },
+        { q: "sin²θ + cos²θ = ?", options: ["0", "1", "-1", "2"], ans: "1" },
+        { q: "প্রচুরক নির্ণয়ের সূত্রে f1 দ্বারা কী বোঝায়?", options: ["প্রচুরক শ্রেণির গণসংখ্যা", "মোট গণসংখ্যা", "প্রচুরক শ্রেণির গণসংখ্যা - পূর্ববর্তী শ্রেণির গণসংখ্যা", "প্রচুরক শ্রেণির গণসংখ্যা - পরবর্তী শ্রেণির গণসংখ্যা"], ans: "প্রচুরক শ্রেণির গণসংখ্যা - পূর্ববর্তী শ্রেণির গণসংখ্যা" },
+        { q: "উপাত্তের সর্বোচ্চ মান 50, সর্বনিম্ন মান 20 এবং শ্রেণিব্যপ্তি 5 হলে, শ্রেণি সংখ্যা কত?", options: ["5", "6", "7", "8"], ans: "7" },
+        { q: "একটি ছক্কা নিক্ষেপ করলে জোড় সংখ্যা আসার সম্ভাবনা কত?", options: ["1/6", "1/3", "1/2", "2/3"], ans: "1/2" },
+        { q: "a² - b² = ?", options: ["(a-b)²+2ab", "(a+b)²-2ab", "(a-b)³", "(a+b)(a-b)"], ans: "(a+b)(a-b)" }
+    ];
+
+    let totalSeconds = 30 * 60; // 30 minutes
+    let timerInterval;
+    let userAnswers = {};
+
+    function renderQuestions() {
+        const container = document.getElementById("questionsContainer");
+        let html = "";
+        
+        questionsData.forEach((item, index) => {
+            let optionsHtml = "";
+            item.options.forEach((opt, i) => {
+                optionsHtml += `
+                    <label class="option-label" id="label_q${index}_opt${i}">
+                        <input type="radio" name="q${index}" value="${opt}"> ${opt}
+                    </label>
+                `;
+            });
+            
+            html += `
+                <div class="question-block" id="qblock_${index}">
+                    <div class="question-title">${index + 1}. ${item.q}</div>
+                    <div class="options-grid">
+                        ${optionsHtml}
+                    </div>
+                </div>
+            `;
+        });
+        
+        container.innerHTML = html;
+    }
+
+    function startExam() {
+        document.getElementById("welcomeScreen").classList.remove("active");
+        document.getElementById("quizScreen").classList.add("active");
+        renderQuestions();
+        
+        timerInterval = setInterval(() => {
+            if (totalSeconds <= 0) {
+                clearInterval(timerInterval);
+                submitExam(); // Auto submit
+            } else {
+                totalSeconds--;
+                let m = Math.floor(totalSeconds / 60);
+                let s = totalSeconds % 60;
+                document.getElementById("timerDisplay").textContent = `বাকি সময়: ${m}:${s < 10 ? '0' : ''}${s} মিনিট`;
+            }
+        }, 1000);
+    }
+
+    function submitExam() {
+        clearInterval(timerInterval);
+        document.getElementById("quizScreen").classList.remove("active");
+        document.getElementById("resultScreen").classList.add("active");
+        
+        let score = 0;
+        const reviewContainer = document.getElementById("reviewContainer");
+        let reviewHtml = "";
+
+        questionsData.forEach((item, index) => {
+            const selectedOpt = document.querySelector(`input[name="q${index}"]:checked`);
+            const userVal = selectedOpt ? selectedOpt.value : null;
+            const isCorrect = userVal === item.ans;
+            
+            if (isCorrect) score++;
+
+            let optionsHtml = "";
+            item.options.forEach((opt) => {
+                let bgClass = "";
+                if (opt === item.ans) {
+                    bgClass = "correct-bg"; // Highlight correct answer
+                } else if (userVal === opt && !isCorrect) {
+                    bgClass = "wrong-bg"; // Highlight user's wrong answer
+                }
+                
+                let checked = (userVal === opt) ? "checked" : "";
+                
+                optionsHtml += `
+                    <label class="option-label ${bgClass}">
+                        <input type="radio" disabled ${checked}> ${opt}
+                    </label>
+                `;
+            });
+
+            reviewHtml += `
+                <div class="question-block">
+                    <div class="question-title">${index + 1}. ${item.q}</div>
+                    <div class="options-grid">${optionsHtml}</div>
+                </div>
+            `;
+        });
+
+        document.getElementById("scoreText").textContent = `প্রাপ্ত নম্বর: ৩০ এর মধ্যে ${score}`;
+        reviewContainer.innerHTML = reviewHtml;
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+</script>
+
+</body>
+</html>
